@@ -1,0 +1,2 @@
+{"inputs": {"question": "¿Cuál es la corriente nominal del TX-400-B?"}, "expectations": {"expected_response": "La corriente nominal del TX-400-B es 200 A."}}
+{"inputs": {"question": "¿Qué guantes se necesitan para trabajos en el BC-150?"}, "expectations": {"expected_response": "Guantes dieléctricos con aislamiento de 10 kV."}}

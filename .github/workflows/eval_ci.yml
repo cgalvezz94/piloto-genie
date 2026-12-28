@@ -1,0 +1,32 @@
+# Workflow de CI que ejecuta la evaluación del agente en Pull Requests.
+# Adapta: rama objetivo, versión de Python y secretos antes de activarlo.
+
+name: Agent Eval CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: |
+          pip install -e .
+
+      - name: Ejecutar evaluación
+        env:
+          # Credenciales de Databricks para el juez y el trazado MLflow.
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: |
+          python evaluation/run_eval.py

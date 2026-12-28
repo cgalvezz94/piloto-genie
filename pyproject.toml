@@ -1,0 +1,17 @@
+[project]
+name = "piloto-genie"
+version = "0.1.0"
+description = "Piloto Genie: agente con evaluación MLflow GenAI y monitorización online"
+requires-python = ">=3.10"
+dependencies = [
+    "mlflow",
+    "pyyaml",
+    "databricks-agents",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*"]

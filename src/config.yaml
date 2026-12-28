@@ -1,0 +1,17 @@
+# Configuración central del piloto.
+# Reemplaza cada valor TODO antes de ejecutar la evaluación o el despliegue.
+
+# Nombre del experimento MLflow para la evaluación offline (evaluation/run_eval.py)
+experiment_name_eval: "TODO_experimento_eval"  # p. ej. "/Users/<usuario>/piloto_genie_eval"
+
+# Nombre del experimento MLflow para monitorización en producción (monitoring/register_online.py)
+experiment_name_prod: "TODO_experimento_prod"  # p. ej. "/Users/<usuario>/piloto_genie_prod"
+
+# Endpoint del LLM que usa el agente para generar respuestas
+llm_endpoint: "TODO_llm_endpoint"  # p. ej. "databricks-meta-llama-3-3-70b-instruct" o un serving endpoint propio
+
+# Endpoint del modelo que actúa como juez en los scorers LLM (Correctness, Safety, etc.)
+judge_model_endpoint: "TODO_judge_model_endpoint"  # p. ej. "databricks-openai-gpt-4o-mini"
+
+# Temperatura de decodificación del LLM del agente
+temperature: 0.1
