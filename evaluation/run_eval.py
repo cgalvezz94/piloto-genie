@@ -41,10 +41,9 @@ def main() -> None:
     config = load_config()
     data = load_eval_data()
 
-    # El experimento de evaluación y el juez se configuran en src/config.yaml.
+    # El experimento se configura en src/config.yaml; el modelo juez se fija
+    # por scorer en evaluation/scorers.py (MLflow 3.12 no soporta juez global).
     mlflow.set_experiment(config["experiment_name_eval"])
-    if config.get("judge_model_endpoint"):
-        mlflow.set_global_evaluator(config["judge_model_endpoint"])
 
     results = evaluate(
         predict_fn=predict_fn,
