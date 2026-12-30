@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Piloto Genie: agente con evaluación MLflow GenAI y monitorización online"
 requires-python = ">=3.10"
 dependencies = [
-    "mlflow",
+    # mlflow >= 3.14: habilita make_judge en juez custom. Nota: el serverless
+    # de Databricks usa su versión del runtime (3.12 en este workspace), que
+    # no respeta este pin; el código de evaluation/ es compatible con ambas.
+    "mlflow>=3.14",
     "pyyaml",
     "databricks-agents",
 ]
