@@ -1,0 +1,18 @@
+schema_version = 1
+
+[agent]
+framework = "langgraph"
+server = "agentbricks"
+deployment_name = "piloto-genie"
+
+[memory_store]
+name = "piloto-genie-vtzprm-memory"
+
+[session_store]
+name = "piloto-genie-vtzprm-sessions"
+
+[tracing]
+# Los traces del agente desplegado llegan al experimento de producción que
+# monitoring/register_online.py monitoriza (mismo valor que experiment_name_prod
+# en ../src/config.yaml).
+experiment_name = "/Users/camilo.galvez@globant.com/piloto_genie_prod"

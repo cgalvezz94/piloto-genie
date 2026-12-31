@@ -1,39 +1,61 @@
-"""Registro de scorers en producción (monitorización online del agente).
+"""Monitorización online: registra los SCORERS de evaluación en producción.
 
-Esqueleto comentado: registra los mismos SCORERS que usa la evaluación
-offline (evaluation/scorers.py) sobre el agente desplegado, usando los
-métodos .register() y .start() de la API de monitorización de Agent
-Quality Monitoring de Databricks.
+Patrón actual de MLflow 3 (verificado en 3.12):
+    scorer.register(name=..., experiment_id=...)   # asocia el scorer al experimento
+    scorer.start(sampling_config=ScorerSamplingConfig(sample_rate=...))  # arranca el muestreo
+
+Ejecutar SOLO después de desplegar el agente (monitoring/deploy.py), cuando
+los traces de producción llegan a experiment_name_prod (src/config.yaml).
+Límite: 20 scorers activos por experimento.
 """
 
-# -----------------------------------------------------------------------------
-# import sys
-# from pathlib import Path
-#
-# REPO_ROOT = Path(__file__).resolve().parents[1]
-# sys.path.insert(0, str(REPO_ROOT))
-#
-# from evaluation.scorers import SCORERS  # mismos scorers que en evaluación offline
-#
-# # 1. Registra cada scorer en producción (una vez por scorer).
-# #    Reemplaza <nombre_agente> por el nombre del agente registrado en UC.
-# for scorer in SCORERS:
-#     scorer.register(model_name="<nombre_agente>")
-#
-# # 2. (Opcional) registra también el juez custom creado con make_judge:
-# #    from evaluation.scorers import brevedad
-# #    brevedad.register(model_name="<nombre_agente>")
-#
-# # 3. Arranca la monitorización online sobre el endpoint desplegado.
-# #    Reemplaza <nombre_endpoint> por el Model Serving endpoint del agente.
-# from databricks.rag_eval.monitoring import ManagedMonitor
-#
-# monitor = ManagedMonitor(
-#     monitor_name="piloto-genie-monitor",
-#     endpoint_name="<nombre_endpoint>",
-#     experiment_name="<experimento_prod>",  # experiment_name_prod de src/config.yaml
-# )
-# monitor.start()
-#
-# print("Monitorización online iniciada con los scorers registrados.")
-# -----------------------------------------------------------------------------
+import sys
+from pathlib import Path
+
+import mlflow
+import yaml
+from mlflow.genai.scorers import ScorerSamplingConfig
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from evaluation.scorers import SCORERS  # noqa: E402  (los mismos del gate offline)
+
+CONFIG_PATH = REPO_ROOT / "src" / "config.yaml"
+
+
+def load_config() -> dict:
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def main() -> None:
+    config = load_config()
+    sample_rate = float(config.get("online_sample_rate", 0.5))
+    exclude = set(config.get("online_exclude", []))
+
+    # El agente desplegado traza a este experimento; se crea si no existe.
+    experiment = mlflow.set_experiment(config["experiment_name_prod"])
+    experiment_id = experiment.experiment_id
+
+    for scorer in SCORERS:
+        name = getattr(scorer, "name", None) or type(scorer).__name__
+        if name in exclude:
+            print(f"omitido (online_exclude): {name}")
+            continue
+        # 1. Asocia el scorer al experimento de producción.
+        registered = scorer.register(name=name, experiment_id=experiment_id)
+        # 2. Arranca la monitorización con el muestreo configurado.
+        registered.start(
+            name=name,
+            experiment_id=experiment_id,
+            sampling_config=ScorerSamplingConfig(sample_rate=sample_rate),
+        )
+        print(f"monitor activo: {name} (sample_rate={sample_rate})")
+
+    print("Monitorización online iniciada.")
+
+
+if __name__ == "__main__":
+    main()

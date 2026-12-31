@@ -1,6 +1,10 @@
-"""Evaluación offline del agente del piloto Genie con mlflow.genai.evaluate."""
+"""Evaluación offline del agente del piloto Genie con mlflow.genai.evaluate.
 
-import json
+Nota: usa el dataset gestionado de MLflow (tabla UC); requiere conectividad
+con Databricks (en CI son necesarios DATABRICKS_HOST/TOKEN y, si el servicio
+de datasets lo pide, una sesión remota vía databricks-connect).
+"""
+
 import sys
 from pathlib import Path
 
@@ -18,7 +22,6 @@ from evaluation.scorers import SCORERS  # noqa: E402
 
 
 CONFIG_PATH = REPO_ROOT / "src" / "config.yaml"
-EVAL_DATA_PATH = REPO_ROOT / "evaluation" / "datasets" / "eval_v1.jsonl"
 
 
 def load_config() -> dict:
@@ -27,19 +30,22 @@ def load_config() -> dict:
         return yaml.safe_load(f)
 
 
-def load_eval_data() -> list:
-    """Lee el dataset JSONL de evaluación (una entrada por línea)."""
-    data = []
-    with open(EVAL_DATA_PATH, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                data.append(json.loads(line))
-    return data
+def load_eval_data(dataset_name: str) -> list:
+    """Carga el dataset gestionado de MLflow (tabla UC versionada).
+
+    El JSONL original (evaluation/datasets/eval_v1.jsonl) queda como semilla
+    histórica; la fuente de verdad ahora es la tabla UC (versionada, con
+    dataset_record_id por fila).
+    """
+    from mlflow.genai.datasets import get_dataset
+
+    df = get_dataset(dataset_name).to_df()
+    return df[["inputs", "expectations"]].to_dict(orient="records")
 
 
 def main() -> None:
     config = load_config()
-    data = load_eval_data()
+    data = load_eval_data(config["eval_dataset_name"])
 
     # El experimento se configura en src/config.yaml; el modelo juez se fija
     # por scorer en evaluation/scorers.py (MLflow 3.12 no soporta juez global).

@@ -6,6 +6,22 @@ experiment_name_eval: "/Users/camilo.galvez@globant.com/piloto_genie_eval"
 # Nombre del experimento MLflow para monitorización en producción (monitoring/register_online.py)
 experiment_name_prod: "/Users/camilo.galvez@globant.com/piloto_genie_prod"
 
+# Dataset gestionado de MLflow (tabla UC versionada) usado en la evaluación offline.
+# Origen: evaluation/datasets/eval_v1.jsonl (conservado como semilla histórica).
+eval_dataset_name: "camilo_rag_dev.default.piloto_genie_eval"
+
+# Registro y despliegue del agente (monitoring/deploy.py)
+registered_model_name: "camilo_rag_dev.default.piloto_genie_agent"
+agent_alias: "champion"
+agent_endpoint_name: "piloto_genie_agent"
+
+# Monitorización online (monitoring/register_online.py)
+# online_sample_rate: fracción de traces de producción puntuados por los jueces.
+online_sample_rate: 0.5
+# Scorers excluidos online: dependen de expectations (que no existen en traces
+# de producción) — Correctness y ExpectationsGuidelines puntuarían null.
+online_exclude: ["correctness", "expectations_guidelines"]
+
 # Endpoint del LLM que usará el agente para generar respuestas
 # (aún sin usar: predict_fn es un stub; se activará al implementar el agente real).
 llm_endpoint: "databricks-meta-llama-3-3-70b-instruct"
