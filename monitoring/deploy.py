@@ -1,9 +1,11 @@
-"""Despliegue del agente — VÍA LEGADA (superada por Agent Bricks).
+"""Despliegue del agente — VÍA LEGADA (Model Registry), solo referencia.
 
-El despliegue recomendado ahora es agentbricks deploy desde agent-bricks/
-(ver agent-bricks/agent.toml y agent-bricks/README.md): el CLI empaqueta,
-provisiona los recursos declarados (memoria, sesiones, trazado) y despliega
-al Databricks agent runtime sin pasar por Model Registry.
+El despliegue recomendado es agentbricks deploy en el repo dedicado:
+    https://github.com/cgalvezz94/agent-bricks
+(Git folder del workspace: /Users/camilo.galvez@globant.com/agent-bricks).
+El CLI empaqueta, provisiona los recursos declarados en agent.toml (memoria,
+sesiones, trazado) y despliega al Databricks agent runtime sin pasar por
+Model Registry.
 
 Este módulo se conserva como referencia del camino clásico
 (log_model -> Model Registry -> alias -> serving endpoint).

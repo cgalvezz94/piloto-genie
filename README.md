@@ -6,12 +6,6 @@ this is a test
 
 ```text
 piloto-genie/
-├── agent-bricks/            # Agente en Agent Bricks (despliegue recomendado)
-│   ├── agent.toml           #   recursos declarativos (memoria, sesiones, trazado)
-│   ├── agent/               #   agente LangGraph + tools + MCP
-│   ├── runtime/             #   DurableAgentServer (invoke/recover/UI)
-│   ├── tests/
-│   └── ui/                  #   chat app
 ├── src/
 │   ├── agent/               # stub legacy del agente (aún usado por run_eval.py)
 │   │   ├── agent.py
@@ -26,20 +20,26 @@ piloto-genie/
 │   └── run_eval.py
 ├── monitoring/
 │   ├── register_online.py   # registra los SCORERS online (.register/.start)
-│   └── deploy.py            # vía legada (Model Registry); superada por agentbricks deploy
+│   └── deploy.py            # vía legada (Model Registry), solo referencia
 ├── .github/
 │   └── workflows/
 │       └── eval_ci.yml
 └── pyproject.toml
 ```
 
-## Agente y despliegue (Agent Bricks)
+## El agente vive en otro repo
 
-El agente vive en `agent-bricks/` (LangGraph sobre el runtime durable de
-Agent Bricks). Ciclo: `agentbricks dev` (local) → gate offline
-(`evaluation/run_eval.py`) → `agentbricks deploy` → monitorización online
-(`monitoring/register_online.py`). Los traces de producción llegan al
-experimento `piloto_genie_prod` (ver `[tracing]` en `agent-bricks/agent.toml`).
+El agente (Agent Bricks: LangGraph sobre DurableAgentServer) se movió al repo
+
+    https://github.com/cgalvezz94/agent-bricks
+
+(Git folder del workspace: /Users/camilo.galvez@globant.com/agent-bricks).
+Su agent.toml declara memoria, sesiones y trazado; los traces de producción
+llegan al experimento piloto_genie_prod (mismo valor que experiment_name_prod
+de src/config.yaml), que monitoring/register_online.py monitoriza.
+
+Ciclo: agentbricks dev (local) → gate offline (evaluation/run_eval.py) →
+agentbricks deploy → monitorización online (monitoring/register_online.py).
 
 Requisitos previos para dev/deploy: `databricks auth login --profile <name>`
 y el preview de workspace "Agent Memory Sessions" habilitado por un admin.
